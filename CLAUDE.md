@@ -68,7 +68,7 @@ DATABASE_URL=postgresql://locodle:locodle_dev_password@localhost:5433/locodle ca
 | Route | Notes |
 | --- | --- |
 | `GET /api/health`, `GET /health` | health checks |
-| `GET /api/config` | runtime settings for the frontend: `{ads: null}` or `{ads: {client, slot}}` |
+| `GET /api/config` | runtime settings for the frontend: `{ads: null}` or `{ads: {client, sideSlot, bannerSlot}}` |
 | `GET /ads.txt` | generated from `ADSENSE_CLIENT_ID`; 404 when unset |
 | `GET /api/days` | all challenge dates (`YYYY-MM-DD`) |
 | `GET /api/daily-challenge?date=` | hints for a date (default: today, Eastern). Today's location is generated on first request |
@@ -136,8 +136,8 @@ Tables: `locations` (daily challenges, `UNIQUE(name, country)`, partial unique i
 
 ## Ads (AdSense, off by default)
 
-- `ADS_ENABLED=true` + `ADSENSE_CLIENT_ID` + `ADSENSE_SLOT_ID` turn on one 300x250 unit (`AdSlot.jsx`) at the bottom of the web results modal. These are backend env vars read at startup, so no rebuild is needed. While off, nothing is loaded from Google Ads.
-- Never show ads in the Discord activity, and keep them away from the map (accidental clicks). Keep "Auto ads" off in AdSense, or Google places its own over the game.
+- `ADS_ENABLED=true` + `ADSENSE_CLIENT_ID` turn on two placements (`AdSlot.jsx`): `ADSENSE_SIDE_SLOT_ID` (160x600, in a column on each side of the map when the window is at least 1280x700) and `ADSENSE_BANNER_SLOT_ID` (320x50, below the map, only when side ads don't fit). These are backend env vars read at startup, so no rebuild is needed. While off, nothing is loaded from Google Ads.
+- Never show ads in the Discord activity, and never on top of the map (accidental clicks). Keep "Auto ads" off in AdSense, or Google places its own over the game.
 - On localhost the unit requests test ads (`data-adtest`).
 
 ## Map tiles

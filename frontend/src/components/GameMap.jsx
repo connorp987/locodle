@@ -1,10 +1,11 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   MapContainer,
   TileLayer,
   Marker,
   Popup,
   Polyline,
+  useMap,
   useMapEvents,
   ScaleControl,
 } from "react-leaflet";
@@ -33,6 +34,17 @@ Icon.Default.mergeOptions({
   iconRetinaUrl: markerIcon2x,
   shadowUrl: markerShadow,
 });
+
+// Leaflet only notices window resizes; side ads change the map's width too
+const MapResizer = () => {
+  const map = useMap();
+  useEffect(() => {
+    const observer = new ResizeObserver(() => map.invalidateSize());
+    observer.observe(map.getContainer());
+    return () => observer.disconnect();
+  }, [map]);
+  return null;
+};
 
 // Component to handle map clicks
 const MapClickHandler = ({ onMapClick, tempMarker }) => {
@@ -124,6 +136,7 @@ const GameMap = ({
             tileerror: handleTileError,
           }}
         />
+        <MapResizer />
         <ScaleControl
           key={`scale-${useKm}`}
           position="topleft"

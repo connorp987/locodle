@@ -49,7 +49,9 @@ docker run -p 3001:3001 -e DATABASE_URL=... locodle
 | `GA_MEASUREMENT_ID`, `GA_API_SECRET` | Analytics proxy for the Discord activity. |
 | `ARCGIS_API_KEY` | Map tiles (ArcGIS Location Platform). Used by the tile proxy at runtime **and** by the web build, so changing it needs a rebuild. Expires within a year. Unset: Esri's old keyless service. |
 | `ADSENSE_CLIENT_ID` | AdSense publisher ID (`ca-pub-...`). On its own it only publishes `/ads.txt`, for site approval. |
-| `ADS_ENABLED`, `ADSENSE_SLOT_ID` | `true` plus an ad unit's numeric ID shows ads on the web results screen. Off by default; takes effect on restart. |
+| `ADS_ENABLED` | `true` shows ads on the web. Off by default; takes effect on restart. |
+| `ADSENSE_SIDE_SLOT_ID` | Numeric ID of a fixed 160x600 unit, shown on both sides of the map on large screens. |
+| `ADSENSE_BANNER_SLOT_ID` | Numeric ID of a fixed 320x50 unit, shown below the map on phones and small windows. |
 | `FRONTEND_URL` | Extra allowed CORS origin. |
 | `DISCORD_API_BASE` | Testing only: point Discord REST calls at `scripts/mock-discord.mjs`. |
 | `DISCORD_GATEWAY_URL` | Testing only: point the presence connection at a fake gateway. |

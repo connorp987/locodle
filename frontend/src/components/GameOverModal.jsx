@@ -9,7 +9,6 @@ import {
 import { PlacePhoto, PlaceSummary } from "./PlaceInfo";
 import DiscordIcon from "./DiscordIcon";
 import NextPuzzle from "./NextPuzzle";
-import AdSlot from "./AdSlot";
 
 const GameOverModal = ({
   gameWon,
@@ -155,8 +154,6 @@ const GameOverModal = ({
               </a>
             </p>
           )}
-
-          {!isDiscord && <AdSlot />}
         </div>
       </div>
     </div>

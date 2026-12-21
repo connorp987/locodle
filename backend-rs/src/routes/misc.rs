@@ -20,8 +20,13 @@ pub async fn health() -> Json<Value> {
 
 /// Settings the frontend needs at runtime. `ads` is null while ads are off.
 pub async fn config(State(app): State<AppState>) -> Json<Value> {
-    let ads = match (&app.config.adsense_client, &app.config.adsense_slot) {
-        (Some(client), Some(slot)) => json!({ "client": client, "slot": slot }),
+    let slots = &app.config.ad_slots;
+    let ads = match &app.config.adsense_client {
+        Some(client) if slots.side.is_some() || slots.banner.is_some() => json!({
+            "client": client,
+            "sideSlot": slots.side,
+            "bannerSlot": slots.banner,
+        }),
         _ => Value::Null,
     };
     Json(json!({ "ads": ads }))

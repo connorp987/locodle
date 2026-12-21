@@ -28,17 +28,26 @@ pub struct Config {
     /// AdSense publisher ID ("ca-pub-..."). On its own it only publishes
     /// /ads.txt, which Google checks before approving a site.
     pub adsense_client: Option<String>,
-    /// Ad unit to show; set only when ads are enabled and fully configured.
-    pub adsense_slot: Option<String>,
+    /// Ad unit IDs; set only when ads are enabled and there's a client.
+    pub ad_slots: AdSlots,
 }
 
-/// Validates the AdSense settings into (client, slot). A mistake here turns
-/// ads off with a log line rather than taking the site down.
+#[derive(Debug, Default, PartialEq)]
+pub struct AdSlots {
+    /// 160x600, on both sides of the map on large screens.
+    pub side: Option<String>,
+    /// 320x50, below the map on smaller screens.
+    pub banner: Option<String>,
+}
+
+/// Validates the AdSense settings. A mistake here turns the affected ads off
+/// with a log line rather than taking the site down.
 fn adsense(
     enabled: bool,
     client: Option<String>,
-    slot: Option<String>,
-) -> (Option<String>, Option<String>) {
+    side: Option<String>,
+    banner: Option<String>,
+) -> (Option<String>, AdSlots) {
     let digits = |s: &str| !s.is_empty() && s.bytes().all(|b| b.is_ascii_digit());
     let client = client.map(|c| c.trim().to_string()).filter(|c| {
         let ok = c.strip_prefix("ca-pub-").is_some_and(digits);
@@ -48,14 +57,24 @@ fn adsense(
         ok
     });
     if !enabled {
-        return (client, None);
+        return (client, AdSlots::default());
     }
-    let slot = slot.map(|s| s.trim().to_string()).filter(|s| digits(s));
-    if client.is_none() || slot.is_none() {
-        tracing::error!("ADS_ENABLED needs a valid ADSENSE_CLIENT_ID and numeric ADSENSE_SLOT_ID; ads stay off");
-        return (client, None);
+    if client.is_none() {
+        tracing::error!("ADS_ENABLED needs a valid ADSENSE_CLIENT_ID; ads stay off");
+        return (client, AdSlots::default());
     }
-    (client, slot)
+    let slot = |name: &str, value: Option<String>| {
+        let value = value.map(|s| s.trim().to_string()).filter(|s| digits(s));
+        if value.is_none() {
+            tracing::error!("{name} is missing or not a number; that ad stays off");
+        }
+        value
+    };
+    let slots = AdSlots {
+        side: slot("ADSENSE_SIDE_SLOT_ID", side),
+        banner: slot("ADSENSE_BANNER_SLOT_ID", banner),
+    };
+    (client, slots)
 }
 
 /// An env var, treating empty values as unset.
@@ -95,10 +114,11 @@ impl Config {
             None => Some(PathBuf::from("public")).filter(|p| p.join("index.html").is_file()),
         };
 
-        let (adsense_client, adsense_slot) = adsense(
+        let (adsense_client, ad_slots) = adsense(
             matches!(var("ADS_ENABLED").as_deref(), Some("1" | "true" | "yes")),
             var("ADSENSE_CLIENT_ID"),
-            var("ADSENSE_SLOT_ID"),
+            var("ADSENSE_SIDE_SLOT_ID"),
+            var("ADSENSE_BANNER_SLOT_ID"),
         );
 
         Ok(Self {
@@ -122,24 +142,27 @@ impl Config {
             ga_api_secret: var("GA_API_SECRET"),
             arcgis_api_key: var("ARCGIS_API_KEY").map(|k| k.trim().to_string()),
             adsense_client,
-            adsense_slot,
+            ad_slots,
         })
     }
 }
 
 #[cfg(test)]
 mod tests {
-    use super::adsense;
+    use super::{AdSlots, adsense};
 
     #[test]
     fn adsense_settings() {
-        let run = |on, c: &str, s: &str| adsense(on, Some(c.into()), Some(s.into()));
-        let client = Some("ca-pub-123".to_string());
-        assert_eq!(run(true, "ca-pub-123", "456"), (client.clone(), Some("456".into())));
+        let s = |v: &str| Some(v.to_string());
+        let client = s("ca-pub-123");
+        let both = AdSlots { side: s("4"), banner: s("5") };
+        assert_eq!(adsense(true, client.clone(), s("4"), s("5")), (client.clone(), both));
         // Off: ads.txt only
-        assert_eq!(run(false, "ca-pub-123", "456"), (client.clone(), None));
-        assert_eq!(adsense(true, client.clone(), None), (client, None));
-        assert_eq!(run(true, "pub-123", "456"), (None, None));
-        assert_eq!(adsense(false, None, None), (None, None));
+        assert_eq!(adsense(false, client.clone(), s("4"), s("5")), (client.clone(), AdSlots::default()));
+        // One bad slot doesn't affect the other
+        let side = AdSlots { side: s("4"), banner: None };
+        assert_eq!(adsense(true, client.clone(), s("4"), s("x")), (client, side));
+        assert_eq!(adsense(true, s("pub-123"), s("4"), s("5")), (None, AdSlots::default()));
+        assert_eq!(adsense(false, None, None, None), (None, AdSlots::default()));
     }
 }

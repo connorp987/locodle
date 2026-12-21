@@ -17,6 +17,7 @@ import HintsPanel from "./components/HintsPanel";
 import GameOverModal from "./components/GameOverModal";
 import UserStatsModal from "./components/UserStatsModal";
 import DiscordIcon from "./components/DiscordIcon";
+import { BannerAd, SideAd } from "./components/AdSlot";
 import { useDiscord } from "./contexts/DiscordContext";
 import { getEasternDateString, formatDisplayDate } from "./utils/dateUtils";
 import { buildShareText, shareText } from "./utils/shareUtils";
@@ -686,61 +687,66 @@ function App() {
         </div>
       </header>
 
-      <main className="flex-1 flex flex-col overflow-hidden relative">
-        {/* Map Section - Grows to fill available space */}
-        <div
-          ref={mapRef}
-          className="flex-1 w-full relative z-0 min-h-[200px]"
-        >
-          <GameMap
-            guesses={guesses}
-            answer={answer}
-            onMapClick={!gameCompleted ? handleMapClick : null}
+      <div className="flex-1 flex min-h-0">
+        {!isDiscord && <SideAd />}
+        <main className="flex-1 min-w-0 flex flex-col overflow-hidden relative">
+          {/* Map Section - Grows to fill available space */}
+          <div
+            ref={mapRef}
+            className="flex-1 w-full relative z-0 min-h-[200px]"
+          >
+            <GameMap
+              guesses={guesses}
+              answer={answer}
+              onMapClick={!gameCompleted ? handleMapClick : null}
+              tempMarker={tempMarker}
+              useKm={useKm}
+              isDiscord={isDiscord}
+              gameMode={gameMode}
+              isHistoryExpanded={historyExpanded}
+              onHistoryToggle={setHistoryExpanded}
+            />
+          </div>
+
+          {/* First visit: how to play, until the first guess */}
+          {isFirstVisit && !isDiscord && guesses.length === 0 && !gameCompleted && (
+            <div className="absolute top-3 left-1/2 -translate-x-1/2 z-[400] w-[calc(100%-7rem)] max-w-sm px-4 py-3 bg-white/95 rounded-2xl shadow-float text-center pointer-events-none">
+              <p className="font-semibold text-ink">
+                A famous place is hidden on this map
+              </p>
+              <p className="mt-0.5 text-sm text-ink-soft">
+                Guess where it is. We&apos;ll tell you how close you are.
+              </p>
+            </div>
+          )}
+
+          {/* GuessInput Overlay - Bottom of map */}
+          <GuessInputOverlay
+            gameCompleted={gameCompleted}
+            onGuess={handleGuess}
+            onConfirm={handleConfirmLocation}
+            guessCount={guesses.length}
             tempMarker={tempMarker}
-            useKm={useKm}
-            isDiscord={isDiscord}
-            gameMode={gameMode}
-            isHistoryExpanded={historyExpanded}
-            onHistoryToggle={setHistoryExpanded}
+            onClearMarker={() => setTempMarker(null)}
+            isSubmitting={submitting}
           />
-        </div>
 
-        {/* First visit: how to play, until the first guess */}
-        {isFirstVisit && !isDiscord && guesses.length === 0 && !gameCompleted && (
-          <div className="absolute top-3 left-1/2 -translate-x-1/2 z-[400] w-[calc(100%-7rem)] max-w-sm px-4 py-3 bg-white/95 rounded-2xl shadow-float text-center pointer-events-none">
-            <p className="font-semibold text-ink">
-              A famous place is hidden on this map
-            </p>
-            <p className="mt-0.5 text-sm text-ink-soft">
-              Guess where it is. We&apos;ll tell you how close you are.
-            </p>
-          </div>
-        )}
-
-        {/* GuessInput Overlay - Bottom of map */}
-        <GuessInputOverlay
-          gameCompleted={gameCompleted}
-          onGuess={handleGuess}
-          onConfirm={handleConfirmLocation}
-          guessCount={guesses.length}
-          tempMarker={tempMarker}
-          onClearMarker={() => setTempMarker(null)}
-          isSubmitting={submitting}
-        />
-
-        {/* Floating Action Buttons */}
-        {gameCompleted && (
-          <div className="absolute bottom-[max(1.25rem,env(safe-area-inset-bottom))] left-1/2 -translate-x-1/2 z-[1000]">
-            <button
-              onClick={() => setShowGameOverModal(true)}
-              className="bg-ink hover:bg-ink-soft text-white font-semibold h-12 px-6 rounded-full flex items-center justify-center gap-2 transition-colors shadow-float"
-            >
-              <Trophy className="w-5 h-5 text-heat-warm" />
-              See results
-            </button>
-          </div>
-        )}
-      </main>
+          {/* Floating Action Buttons */}
+          {gameCompleted && (
+            <div className="absolute bottom-[max(1.25rem,env(safe-area-inset-bottom))] left-1/2 -translate-x-1/2 z-[1000]">
+              <button
+                onClick={() => setShowGameOverModal(true)}
+                className="bg-ink hover:bg-ink-soft text-white font-semibold h-12 px-6 rounded-full flex items-center justify-center gap-2 transition-colors shadow-float"
+              >
+                <Trophy className="w-5 h-5 text-heat-warm" />
+                See results
+              </button>
+            </div>
+          )}
+        </main>
+        {!isDiscord && <SideAd />}
+      </div>
+      {!isDiscord && <BannerAd />}
 
       {/* Modals */}
       {/* User Stats Modal */}
