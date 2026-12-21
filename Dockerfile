@@ -8,6 +8,10 @@ WORKDIR /app
 COPY frontend/package*.json ./
 RUN if [ -f package-lock.json ]; then npm ci; else npm install; fi
 COPY frontend/ ./
+# Browser map key. Public by nature (it's in every tile URL), so restrict it to
+# the site's domain in ArcGIS. Railway passes the service variable to the build.
+ARG ARCGIS_API_KEY=""
+ENV VITE_ARCGIS_API_KEY=$ARCGIS_API_KEY
 RUN npm run build
 # Precompress text assets once at build time (served as .br/.gz when accepted)
 RUN node -e "\

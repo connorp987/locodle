@@ -68,6 +68,8 @@ DATABASE_URL=postgresql://locodle:locodle_dev_password@localhost:5433/locodle ca
 | Route | Notes |
 | --- | --- |
 | `GET /api/health`, `GET /health` | health checks |
+| `GET /api/config` | runtime settings for the frontend: `{ads: null}` or `{ads: {client, slot}}` |
+| `GET /ads.txt` | generated from `ADSENSE_CLIENT_ID`; 404 when unset |
 | `GET /api/days` | all challenge dates (`YYYY-MM-DD`) |
 | `GET /api/daily-challenge?date=` | hints for a date (default: today, Eastern). Today's location is generated on first request |
 | `POST /api/guess` | scores a guess. With `discord_user_id` it also saves to `user_guesses`/`daily_results` and posts completion messages. On a win, `answer.info` has `{title, summary, image, url}` from Wikipedia (omitted if there's no article or Wikipedia takes over 4 s) |
@@ -132,8 +134,24 @@ Tables: `locations` (daily challenges, `UNIQUE(name, country)`, partial unique i
 - **Bot invite**: `getBotInviteUrl()` in `frontend/src/utils/discordUtils.js` (permissions 3072 = View Channel + Send Messages). `DISCORD_CLIENT_ID` is defined once there.
 - Inside the activity, external links must go through `openExternalLink` from `useDiscord()` (SDK `openExternalLink`), not `window.open`.
 
+## Ads (AdSense, off by default)
+
+- `ADS_ENABLED=true` + `ADSENSE_CLIENT_ID` + `ADSENSE_SLOT_ID` turn on one 300x250 unit (`AdSlot.jsx`) at the bottom of the web results modal. These are backend env vars read at startup, so no rebuild is needed. While off, nothing is loaded from Google Ads.
+- Never show ads in the Discord activity, and keep them away from the map (accidental clicks). Keep "Auto ads" off in AdSense, or Google places its own over the game.
+- On localhost the unit requests test ads (`data-adtest`).
+
+## Map tiles
+
+- `ARCGIS_API_KEY` (ArcGIS Location Platform, 2M free tiles/month, ad-supported use allowed) switches web and the Discord proxy to ArcGIS Streets. Without it both use Esri's retired keyless service, which shouldn't be combined with ads. OpenStreetMap is the fallback. CARTO was removed: it watermarks keyless tiles since Sept 2026.
+- The web build bakes the key in (Dockerfile `ARG` -> `VITE_ARCGIS_API_KEY`), so a new key needs a rebuild, not just a restart. **Keys last at most one year**; when one expires the map falls back to OpenStreetMap.
+- ArcGIS tiles are 512px (`zoomOffset: -1`). `index.html` preloads the first four, so keep it in step with `tileProviders[0]`.
+
 ## Frontend notes
 
+- `public/privacy.html` is a static page, linked from the map credits and the web results screen. Update it when data collection or third parties change.
+
+- Web visitors start as guests; there is no login gate. Guest streaks are derived from the `locodle-state-*` localStorage entries (`storageUtils.js`).
+- Analytics must not include Discord IDs or usernames (Google forbids personal data). Events: `game_start`, `guess`, `game_complete`, `share_click`, `sign_in_click`.
 - `API_BASE_URL` (`src/utils/apiUtils.js`): `VITE_API_URL` if set, otherwise `http://localhost:3001` in dev and `""` (same origin) in production builds. Don't reintroduce a cross-origin default.
 - `formatDate` in `src/utils/dateUtils.js` parses the date part as a local calendar date. Parsing `YYYY-MM-DD` with `new Date()` showed the previous day for US players.
 - The editor's "await has no effect" warning at `App.jsx` `handleShareAndExit` is harmless: the context default for `closeActivity` isn't async.

@@ -34,3 +34,19 @@ export function formatDisplayDate(dateStr) {
   });
   return dateStr === getEasternDateString() ? `Today · ${label}` : label;
 }
+
+// YYYY-MM-DD moved by a number of calendar days.
+export function shiftDate(dateStr, days) {
+  const [y, m, d] = dateStr.split("-").map(Number);
+  return new Date(Date.UTC(y, m - 1, d + days)).toISOString().slice(0, 10);
+}
+
+// When the puzzle after `dateStr` unlocks: midnight Eastern, which is 04:00
+// or 05:00 UTC depending on daylight saving.
+export function getNextPuzzleTime(dateStr) {
+  const next = shiftDate(dateStr, 1);
+  const edt = new Date(`${next}T04:00:00Z`);
+  return getEasternDateString(edt) === next
+    ? edt
+    : new Date(`${next}T05:00:00Z`);
+}

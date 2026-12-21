@@ -39,14 +39,20 @@
           Object.assign(link, attrs);
           document.head.appendChild(link);
         };
-        addLink({ rel: 'preconnect', href: 'https://server.arcgisonline.com' });
-        ['1/1', '1/2', '2/1', '2/2'].forEach((yx) => {
-          addLink({
-            rel: 'preload',
-            as: 'image',
-            fetchPriority: 'high',
-            href: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/2/' + yx,
-          });
+        // Must match tileProviders[0] in mapUtils.js. Vite fills in the key, or
+        // leaves the placeholder when it isn't set.
+        const key = '%VITE_ARCGIS_API_KEY%';
+        const hasKey = key && !key.startsWith('%');
+        const tiles = hasKey
+          ? ['1/0/0', '1/0/1', '1/1/0', '1/1/1'].map(
+              (zyx) => 'https://static-map-tiles-api.arcgis.com/arcgis/rest/services/static-basemap-tiles-service/v1/arcgis/streets/static/tile/' + zyx + '?token=' + key
+            )
+          : ['2/1/1', '2/1/2', '2/2/1', '2/2/2'].map(
+              (zyx) => 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/' + zyx
+            );
+        addLink({ rel: 'preconnect', href: new URL(tiles[0]).origin });
+        tiles.forEach((href) => {
+          addLink({ rel: 'preload', as: 'image', fetchPriority: 'high', href });
         });
 
         // Google Analytics: load after page load so it doesn't compete with

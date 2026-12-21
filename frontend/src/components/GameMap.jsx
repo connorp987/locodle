@@ -17,6 +17,7 @@ import {
   createPendingMarkerIcon,
   createAnswerMarkerIcon,
   tileProviders,
+  discordTileProvider,
   wrapLng,
   WORLD_COPY_OFFSETS,
 } from "../utils/mapUtils";
@@ -97,11 +98,13 @@ const GameMap = ({
   };
 
   // Use local proxy if in Discord to avoid CSP issues, otherwise use current provider
-  const currentProvider = tileProviders[currentProviderIndex];
-  const tileUrl = isDiscord ? "/api/tiles/{z}/{x}/{y}" : currentProvider.url;
+  const currentProvider = isDiscord
+    ? discordTileProvider
+    : tileProviders[currentProviderIndex];
+  // The map fills the page, so its credits line doubles as the footer
   const attribution = isDiscord
-    ? '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-    : currentProvider.attribution;
+    ? currentProvider.attribution
+    : `${currentProvider.attribution} | <a href="/privacy.html">Privacy</a>`;
 
   return (
     <div className="relative h-full w-full">
@@ -115,7 +118,8 @@ const GameMap = ({
         <TileLayer
           key={tileKey}
           attribution={attribution}
-          url={tileUrl}
+          url={currentProvider.url}
+          {...currentProvider.options}
           eventHandlers={{
             tileerror: handleTileError,
           }}

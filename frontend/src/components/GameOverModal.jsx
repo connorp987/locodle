@@ -1,17 +1,37 @@
-import { X, Share2 } from "lucide-react";
+import { useState } from "react";
+import { X, Share2, Check, Flame } from "lucide-react";
 import { getTemperatureLabel } from "../utils/gameUtils";
+import {
+  formatDisplayDate,
+  getEasternDateString,
+  shiftDate,
+} from "../utils/dateUtils";
 import { PlacePhoto, PlaceSummary } from "./PlaceInfo";
+import DiscordIcon from "./DiscordIcon";
+import NextPuzzle from "./NextPuzzle";
+import AdSlot from "./AdSlot";
 
 const GameOverModal = ({
-  isOpen,
   gameWon,
   answer,
   guesses,
   isDiscord,
+  currentDate,
+  streak,
+  unplayedDate,
+  onPlayDate,
+  onShare,
+  onSignIn,
   onShareAndExit,
   onClose,
 }) => {
-  if (!isOpen) return null;
+  const [copied, setCopied] = useState(false);
+
+  const handleShare = async () => {
+    setCopied((await onShare()) === "copied");
+  };
+
+  const isYesterday = unplayedDate === shiftDate(getEasternDateString(), -1);
 
   const guessWord = guesses.length === 1 ? "guess" : "guesses";
 
@@ -73,9 +93,15 @@ const GameOverModal = ({
             </div>
           )}
 
-          <p className="mt-5 text-sm text-ink-soft">
-            A new place every day. Come back tomorrow.
-          </p>
+          <div className="mt-5 flex flex-wrap items-center justify-between gap-2">
+            <NextPuzzle currentDate={currentDate} onPlayDate={onPlayDate} />
+            {streak > 0 && (
+              <p className="inline-flex items-center gap-1 text-sm font-semibold text-ink">
+                <Flame className="w-4 h-4 text-heat-hot" />
+                {streak}-day streak
+              </p>
+            )}
+          </div>
 
           {isDiscord ? (
             <button
@@ -87,12 +113,50 @@ const GameOverModal = ({
             </button>
           ) : (
             <button
-              onClick={onClose}
-              className="mt-4 w-full h-12 bg-ink hover:bg-ink-soft text-white font-semibold rounded-xl transition-colors"
+              onClick={handleShare}
+              className="mt-4 w-full h-12 bg-ink hover:bg-ink-soft text-white font-semibold rounded-xl flex items-center justify-center gap-2 transition-colors"
             >
-              Back to map
+              {copied ? (
+                <Check className="w-5 h-5" />
+              ) : (
+                <Share2 className="w-5 h-5" />
+              )}
+              <span aria-live="polite">
+                {copied ? "Copied to clipboard" : "Share result"}
+              </span>
             </button>
           )}
+
+          {unplayedDate && (
+            <button
+              onClick={() => onPlayDate(unplayedDate)}
+              className="mt-2 w-full h-12 bg-slate-100 hover:bg-slate-200 text-ink font-semibold rounded-xl transition-colors"
+            >
+              {isYesterday
+                ? "Play yesterday's puzzle"
+                : `Play ${formatDisplayDate(unplayedDate)}`}
+            </button>
+          )}
+
+          {onSignIn && (
+            <button
+              onClick={onSignIn}
+              className="mt-4 w-full flex items-center justify-center gap-2 text-sm text-ink-soft hover:text-ink hover:underline"
+            >
+              <DiscordIcon className="w-4 h-4 flex-shrink-0 text-[#5865F2]" />
+              Sign in to save stats from your next game
+            </button>
+          )}
+
+          {!isDiscord && (
+            <p className="mt-4 text-center text-xs text-ink-faint">
+              <a href="/privacy.html" className="hover:text-ink hover:underline">
+                Privacy policy
+              </a>
+            </p>
+          )}
+
+          {!isDiscord && <AdSlot />}
         </div>
       </div>
     </div>

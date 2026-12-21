@@ -52,28 +52,39 @@ export function createAnswerMarkerIcon() {
   );
 }
 
+const ARCGIS_KEY = import.meta.env.VITE_ARCGIS_API_KEY;
+
+// ArcGIS serves 512px tiles, each covering four standard ones, so Leaflet
+// asks for one zoom level lower.
+export const ARCGIS_TILE_OPTIONS = { tileSize: 512, zoomOffset: -1, minZoom: 1 };
+const ARCGIS_ATTRIBUTION =
+  'Powered by <a href="https://www.esri.com">Esri</a> | Esri, TomTom, Garmin, FAO, NOAA, USGS, &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors, and the GIS User Community';
+
+// Tried in order. The keyless Esri service is only a stand-in until
+// ARCGIS_API_KEY is set: Esri has retired it for new use.
 export const tileProviders = [
-  {
-    name: "Esri WorldStreetMap",
-    url: "https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}",
-    attribution: "Tiles &copy; Esri",
-  },
+  ARCGIS_KEY
+    ? {
+        name: "ArcGIS Streets",
+        url: `https://static-map-tiles-api.arcgis.com/arcgis/rest/services/static-basemap-tiles-service/v1/arcgis/streets/static/tile/{z}/{y}/{x}?token=${ARCGIS_KEY}`,
+        attribution: ARCGIS_ATTRIBUTION,
+        options: ARCGIS_TILE_OPTIONS,
+      }
+    : {
+        name: "Esri WorldStreetMap",
+        url: "https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}",
+        attribution: "Tiles &copy; Esri",
+      },
   {
     name: "OpenStreetMap",
-    url: "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
+    url: "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
     attribution:
       '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
   },
-  {
-    name: "CartoDB Voyager",
-    url: "https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png",
-    attribution:
-      '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/">CARTO</a>',
-  },
-  {
-    name: "CartoDB Positron",
-    url: "https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png",
-    attribution:
-      '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/">CARTO</a>',
-  },
 ];
+
+// The Discord activity gets the same tiles through our proxy.
+export const discordTileProvider = {
+  ...tileProviders[0],
+  url: "/api/tiles/{z}/{x}/{y}",
+};

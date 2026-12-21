@@ -27,6 +27,7 @@ pub fn router(app: AppState) -> Router {
     // Rate-limited API routes
     let api = Router::new()
         .route("/api/health", get(misc::health))
+        .route("/api/config", get(misc::config))
         .route("/api/days", get(misc::days))
         .route("/api/daily-challenge", get(challenge::daily_challenge))
         .route("/api/geocode", get(challenge::geocode))
@@ -44,6 +45,7 @@ pub fn router(app: AppState) -> Router {
     let unlimited = Router::new()
         .route("/api/tiles/{z}/{x}/{y}", get(misc::tile))
         .route("/api/interactions", post(discord::interactions))
+        .route("/ads.txt", get(misc::ads_txt))
         .route("/health", get(|| async { StatusCode::OK }))
         // Unknown API paths get a JSON 404, not the SPA's index.html
         .route("/api/{*rest}", any(api_not_found));

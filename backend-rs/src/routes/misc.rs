@@ -18,6 +18,26 @@ pub async fn health() -> Json<Value> {
     Json(json!({ "status": "ok", "timestamp": now_iso() }))
 }
 
+/// Settings the frontend needs at runtime. `ads` is null while ads are off.
+pub async fn config(State(app): State<AppState>) -> Json<Value> {
+    let ads = match (&app.config.adsense_client, &app.config.adsense_slot) {
+        (Some(client), Some(slot)) => json!({ "client": client, "slot": slot }),
+        _ => Value::Null,
+    };
+    Json(json!({ "ads": ads }))
+}
+
+/// Declares Google as an authorized ad seller for the site.
+pub async fn ads_txt(State(app): State<AppState>) -> Response {
+    match app.config.adsense_client.as_deref().and_then(|c| c.strip_prefix("ca-")) {
+        // The last field is Google's fixed certification ID
+        Some(publisher) => {
+            format!("google.com, {publisher}, DIRECT, f08c47fec0942fa0\n").into_response()
+        }
+        None => StatusCode::NOT_FOUND.into_response(),
+    }
+}
+
 pub async fn days(State(app): State<AppState>) -> Response {
     match locations::available_dates(&app.db).await {
         Ok(dates) => Json(json!({ "dates": dates })).into_response(),
@@ -40,6 +60,9 @@ pub async fn analytics(State(app): State<AppState>, JsonBody(body): JsonBody) ->
     };
 
     let mut params = params.clone();
+    // Google Analytics forbids personal data; older clients sent these
+    params.remove("user_id");
+    params.remove("username");
     params.insert("engagement_time_msec".into(), json!(100));
     if !crate::util::truthy(params.get("session_id")) {
         let millis = SystemTime::now().duration_since(UNIX_EPOCH).unwrap_or_default().as_millis();
@@ -83,14 +106,20 @@ pub async fn tile(State(app): State<AppState>, Path((z, x, y)): Path<(String, St
         return (StatusCode::BAD_REQUEST, "Invalid tile coordinates").into_response();
     };
 
-    let providers = [
-        (
+    // Same order as tileProviders in the frontend's mapUtils.js
+    let primary = match &app.config.arcgis_api_key {
+        Some(key) => (
+            "ArcGIS Streets",
+            format!("https://static-map-tiles-api.arcgis.com/arcgis/rest/services/static-basemap-tiles-service/v1/arcgis/streets/static/tile/{z}/{y}/{x}?token={key}"),
+        ),
+        None => (
             "Esri WorldStreetMap",
             format!("https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}"),
         ),
+    };
+    let providers = [
+        primary,
         ("OpenStreetMap", format!("https://tile.openstreetmap.org/{z}/{x}/{y}.png")),
-        ("CartoDB Voyager", format!("https://basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png")),
-        ("CartoDB Positron", format!("https://basemaps.cartocdn.com/light_all/{z}/{x}/{y}.png")),
     ];
 
     for (i, (name, url)) in providers.iter().enumerate() {
@@ -99,10 +128,13 @@ pub async fn tile(State(app): State<AppState>, Path((z, x, y)): Path<(String, St
                 .http
                 .get(url)
                 .header(header::USER_AGENT, "Locodle/1.0")
+                // The ArcGIS key only works for requests from our domain
+                .header(header::REFERER, "https://locodle.com/")
                 .timeout(Duration::from_secs(8))
                 .send()
                 .await
-                .map_err(|e| e.to_string())?;
+                // without_url: the URL can carry the API key
+                .map_err(|e| e.without_url().to_string())?;
             if !res.status().is_success() {
                 return Err(format!("HTTP {}", res.status().as_u16()));
             }
@@ -113,7 +145,7 @@ pub async fn tile(State(app): State<AppState>, Path((z, x, y)): Path<(String, St
                 .filter(|t| t.starts_with("image/"))
                 .unwrap_or("image/png")
                 .to_string();
-            let bytes = res.bytes().await.map_err(|e| e.to_string())?;
+            let bytes = res.bytes().await.map_err(|e| e.without_url().to_string())?;
             Ok((content_type, bytes))
         };
         match attempt.await {

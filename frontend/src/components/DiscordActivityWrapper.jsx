@@ -1,7 +1,7 @@
 import { useEffect, useState, useCallback } from "react";
 import { DiscordContext } from "../contexts/DiscordContext";
 import { API_BASE_URL } from "../utils/apiUtils";
-import DiscordIcon from "./DiscordIcon";
+import { getAnalyticsId } from "../utils/storageUtils";
 import { getDiscordAuthUrl, DISCORD_CLIENT_ID } from "../utils/discordUtils";
 
 // Module-level flag to prevent double code exchange in React Strict Mode
@@ -13,33 +13,28 @@ const DiscordActivityWrapper = ({ children }) => {
   const [isDiscord, setIsDiscord] = useState(false);
   const [discordSdk, setDiscordSdk] = useState(null);
   const [currentUser, setCurrentUser] = useState(null);
-  const [webLoginRequired, setWebLoginRequired] = useState(false);
+  const [loginError, setLoginError] = useState(null);
   const [isGuestMode, setIsGuestMode] = useState(false);
 
-  // Analytics Helper
+  // Analytics helper. Never send Discord IDs or usernames: Google Analytics
+  // forbids personally identifiable data.
   const trackEvent = useCallback(
     async (eventName, params = {}) => {
       let userType;
       if (isGuestMode) {
         userType = "guest";
-      } else if (currentUser?.username) {
+      } else if (currentUser) {
         userType = "discord_user";
       } else {
         userType = "anonymous";
       }
 
       const platform = isDiscord ? "discord_activity" : "web";
-      const userId =
-        currentUser?.id || (isGuestMode ? "guest_user" : "anonymous");
-      const username =
-        currentUser?.username || (isGuestMode ? "Guest" : "Anonymous");
 
       const enhancedEventInfo = {
         ...params,
         platform: platform,
         user_type: userType,
-        user_id: userId,
-        username: username,
       };
 
       if (isDiscord) {
@@ -52,7 +47,7 @@ const DiscordActivityWrapper = ({ children }) => {
             body: JSON.stringify({
               event_name: eventName,
               params: enhancedEventInfo,
-              client_id: userId,
+              client_id: getAnalyticsId(),
             }),
           });
         } catch (e) {
@@ -65,7 +60,6 @@ const DiscordActivityWrapper = ({ children }) => {
           window.gtag("set", "user_properties", {
             platform: platform,
             user_type: userType,
-            username: username,
           });
 
           // Send event with enhanced params
@@ -73,7 +67,7 @@ const DiscordActivityWrapper = ({ children }) => {
         }
       }
     },
-    [isDiscord, currentUser?.id, currentUser?.username, isGuestMode]
+    [isDiscord, currentUser, isGuestMode]
   );
 
   // Update Discord Activity status (Rich Presence)
@@ -242,13 +236,14 @@ const DiscordActivityWrapper = ({ children }) => {
       };
       setupDiscordSdk();
     } else {
-      // Web Flow - Check for guest mode first
-      const guestMode = localStorage.getItem("locodle-guest-mode");
-      if (guestMode === "true") {
+      // Web flow: everyone can play right away as a guest; signing in with
+      // Discord is optional.
+      const playAsGuest = () => {
         setIsGuestMode(true);
         setAuth({ authenticated: true, guest: true });
-        return;
-      }
+      };
+      const clearUrl = () =>
+        window.history.replaceState({}, document.title, window.location.pathname);
 
       // Check for existing Discord session
       const storedUser = localStorage.getItem("discord_user");
@@ -264,7 +259,6 @@ const DiscordActivityWrapper = ({ children }) => {
       }
 
       // Check for OAuth callback code in URL
-      const urlParams = new URLSearchParams(window.location.search);
       const code = urlParams.get("code");
 
       if (code) {
@@ -290,24 +284,23 @@ const DiscordActivityWrapper = ({ children }) => {
               localStorage.setItem("discord_user", JSON.stringify(data.user));
               setCurrentUser(data.user);
               setAuth({ authenticated: true });
-              // Clear code from URL
-              window.history.replaceState(
-                {},
-                document.title,
-                window.location.pathname
-              );
             } else {
               console.error("Token exchange failed:", data);
-              setWebLoginRequired(true);
+              setLoginError("Couldn't sign in with Discord. Please try again.");
+              playAsGuest();
             }
           })
           .catch((err) => {
             console.error("Token exchange error:", err);
-            setWebLoginRequired(true);
-          });
+            setLoginError("Couldn't sign in with Discord. Please try again.");
+            playAsGuest();
+          })
+          // The code only works once, so drop it from the URL either way
+          .finally(clearUrl);
       } else {
-        // No session, no code - require login
-        setWebLoginRequired(true);
+        // Back from Discord without signing in (e.g. pressed Cancel)
+        if (urlParams.has("error")) clearUrl();
+        playAsGuest();
       }
     }
   }, []);
@@ -318,83 +311,13 @@ const DiscordActivityWrapper = ({ children }) => {
     window.location.href = authUrl;
   };
 
-  // Handle guest login
-  const handleGuestLogin = () => {
-    localStorage.setItem("locodle-guest-mode", "true");
-    setIsGuestMode(true);
-    setWebLoginRequired(false);
-    setAuth({ authenticated: true, guest: true });
-  };
-
   // Handle logout
   const handleLogout = () => {
     localStorage.removeItem("discord_user");
-    localStorage.removeItem("locodle-guest-mode");
     setCurrentUser(null);
-    setAuth(null);
-    setIsGuestMode(false);
-    setWebLoginRequired(true);
+    setIsGuestMode(true);
+    setAuth({ authenticated: true, guest: true });
   };
-
-  // Login Modal Component
-  const LoginModal = () => (
-    <div className="fixed inset-0 z-[5000] flex items-center justify-center">
-      {/* Backdrop */}
-      <div className="absolute inset-0 bg-ink/40 backdrop-blur-sm" />
-      {/* Modal */}
-      <div className="relative bg-white rounded-3xl shadow-float p-7 max-w-sm w-full mx-4">
-        <h1 className="text-3xl font-extrabold tracking-tight text-ink">
-          Locodle
-        </h1>
-        <p className="mt-1 text-ink-soft leading-relaxed">
-          A famous place is hidden on the map each day. Guess where it is and
-          get closer with every try.
-        </p>
-        <button
-          onClick={handleWebLogin}
-          className="mt-6 w-full h-12 bg-[#5865F2] hover:bg-[#4752C4] text-white font-semibold rounded-xl flex items-center justify-center gap-2 transition-colors"
-        >
-          <DiscordIcon className="w-5 h-5" />
-          Continue with Discord
-        </button>
-        <p className="mt-1.5 text-xs text-ink-faint text-center">
-          Keeps your stats and streak across devices
-        </p>
-        <button
-          onClick={handleGuestLogin}
-          className="mt-4 w-full h-12 bg-slate-100 hover:bg-slate-200 text-ink font-semibold rounded-xl transition-colors"
-        >
-          Play as guest
-        </button>
-        <p className="mt-1.5 text-xs text-ink-faint text-center">
-          Progress stays on this device only
-        </p>
-      </div>
-    </div>
-  );
-
-  // Web user needs to login - show modal over the app
-  if (!isDiscord && webLoginRequired) {
-    return (
-      <DiscordContext.Provider
-        value={{
-          isDiscord: false,
-          user: null,
-          sdk: null,
-          isGuestMode: false,
-          trackEvent,
-          logout: handleLogout,
-          setActivityStatus,
-          postChannelMessage,
-          closeActivity,
-          openExternalLink,
-        }}
-      >
-        {children}
-        <LoginModal />
-      </DiscordContext.Provider>
-    );
-  }
 
   // Web user authenticated or processing OAuth callback
   if (!isDiscord && auth) {
@@ -405,7 +328,9 @@ const DiscordActivityWrapper = ({ children }) => {
           user: currentUser,
           sdk: null,
           isGuestMode: isGuestMode,
+          loginError,
           trackEvent,
+          login: handleWebLogin,
           logout: handleLogout,
           setActivityStatus,
           postChannelMessage,
@@ -419,7 +344,7 @@ const DiscordActivityWrapper = ({ children }) => {
   }
 
   // Web user - still loading/processing
-  if (!isDiscord && !auth && !webLoginRequired) {
+  if (!isDiscord && !auth) {
     return (
       <DiscordContext.Provider
         value={{

@@ -90,3 +90,20 @@ code {
     font-size: 1.25rem !important;
   }
 }
+
+/* Collapse the ad area when Google has no ad to show */
+.ad-slot:has(ins[data-ad-status="unfilled"]) {
+  display: none;
+}
+
+/* Map providers require visible credits; on phones the search box would
+   cover them, so they sit just above it */
+@media (max-width: 639px) {
+  .leaflet-bottom {
+    bottom: calc(max(0.75rem, env(safe-area-inset-bottom)) + 3.75rem);
+  }
+  .leaflet-control-attribution {
+    font-size: 9px;
+    line-height: 1.35;
+  }
+}

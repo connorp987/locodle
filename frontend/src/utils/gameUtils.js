@@ -1,18 +1,18 @@
-// hex mirrors the `heat` colors in tailwind.config.js (used for map pins)
+// emoji is the square in shared results. hex mirrors the `heat` colors in tailwind.config.js (used for map pins)
 export function getTemperatureLabel(distance) {
   if (distance < 50)
-    return { text: "Found it", color: "text-white bg-heat-found", hex: "#16A34A" };
+    return { text: "Found it", color: "text-white bg-heat-found", hex: "#16A34A", emoji: "🟩" };
   if (distance < 500)
-    return { text: "Fire", color: "text-white bg-heat-fire", hex: "#E0362C" };
+    return { text: "Fire", color: "text-white bg-heat-fire", hex: "#E0362C", emoji: "🟥" };
   if (distance < 1500)
-    return { text: "Hot", color: "text-white bg-heat-hot", hex: "#F2711C" };
+    return { text: "Hot", color: "text-white bg-heat-hot", hex: "#F2711C", emoji: "🟧" };
   if (distance < 3000)
-    return { text: "Warm", color: "text-ink bg-heat-warm", hex: "#E8A317" };
+    return { text: "Warm", color: "text-ink bg-heat-warm", hex: "#E8A317", emoji: "🟨" };
   if (distance < 6000)
-    return { text: "Chilly", color: "text-white bg-heat-chilly", hex: "#4BA3D9" };
+    return { text: "Chilly", color: "text-white bg-heat-chilly", hex: "#4BA3D9", emoji: "🟦" };
   if (distance < 10000)
-    return { text: "Cold", color: "text-white bg-heat-cold", hex: "#2F6BC4" };
-  return { text: "Freezing", color: "text-white bg-heat-freezing", hex: "#4B3FA8" };
+    return { text: "Cold", color: "text-white bg-heat-cold", hex: "#2F6BC4", emoji: "🟦" };
+  return { text: "Freezing", color: "text-white bg-heat-freezing", hex: "#4B3FA8", emoji: "🟪" };
 }
 
 export function getDirectionArrow(direction) {

@@ -19,6 +19,13 @@ import UserStatsModal from "./components/UserStatsModal";
 import DiscordIcon from "./components/DiscordIcon";
 import { useDiscord } from "./contexts/DiscordContext";
 import { getEasternDateString, formatDisplayDate } from "./utils/dateUtils";
+import { buildShareText, shareText } from "./utils/shareUtils";
+import {
+  getLocalStreak,
+  getNextUnplayedDate,
+  hasPlayedBefore,
+  recordPlayDay,
+} from "./utils/storageUtils";
 import { API_BASE_URL } from "./utils/apiUtils";
 import { getDiscordAvatarUrl, getBotInviteUrl } from "./utils/discordUtils";
 
@@ -88,6 +95,7 @@ function App() {
   const [showStatsModal, setShowStatsModal] = useState(false);
   const [toast, setToast] = useState(null);
   const toastTimer = useRef(null);
+  const [isFirstVisit] = useState(() => !hasPlayedBefore());
 
   const showToast = useCallback((message) => {
     setToast(message);
@@ -99,11 +107,34 @@ function App() {
     trackEvent,
     user,
     isGuestMode,
+    loginError,
+    login,
     logout,
     setActivityStatus,
     closeActivity,
     openExternalLink,
   } = useDiscord();
+
+  useEffect(() => {
+    if (loginError) showToast(loginError);
+  }, [loginError, showToast]);
+
+  const handleSignIn = (source) => {
+    trackEvent("sign_in_click", { source });
+    login();
+  };
+
+  const handlePlayDate = (date) => {
+    setShowGameOverModal(false);
+    setCurrentDate(date);
+  };
+
+  const handleShare = async () => {
+    const result = await shareText(buildShareText(guesses, currentDate));
+    trackEvent("share_click", { result });
+    if (result === "failed") showToast("Couldn't copy your result.");
+    return result;
+  };
 
   const handleInviteBot = () => {
     trackEvent("invite_bot_click", { in_discord: isDiscord });
@@ -373,6 +404,18 @@ function App() {
         let newWon = result.won;
         let newAnswer = result.answer;
 
+        const isToday = currentDate === getEasternDateString();
+        if (guesses.length === 0) {
+          const daysSinceLast = recordPlayDay(getEasternDateString());
+          trackEvent("game_start", {
+            is_today: isToday,
+            game_mode: gameMode,
+            first_game: daysSinceLast === null,
+            // GA drops null params
+            days_since_last_game: daysSinceLast,
+          });
+        }
+
         // Track Guess
         trackEvent("guess", {
           guess_number: guesses.length + 1,
@@ -381,6 +424,11 @@ function App() {
         });
 
         if (result.completed) {
+          trackEvent("game_complete", {
+            guess_count: guesses.length + 1,
+            is_today: isToday,
+            game_mode: gameMode,
+          });
           setGameCompleted(true);
           setGameWon(result.won);
           setAnswer(result.answer);
@@ -627,10 +675,7 @@ function App() {
           )}
           {isGuestMode && !user && !isDiscord && (
             <button
-              onClick={() => {
-                localStorage.removeItem("locodle-guest-mode");
-                window.location.reload();
-              }}
+              onClick={() => handleSignIn("header")}
               className="flex items-center gap-2 h-9 px-3 bg-[#5865F2] hover:bg-[#4752C4] text-white text-sm font-semibold rounded-lg transition-colors"
             >
               <DiscordIcon className="w-4 h-4" />
@@ -659,6 +704,18 @@ function App() {
             onHistoryToggle={setHistoryExpanded}
           />
         </div>
+
+        {/* First visit: how to play, until the first guess */}
+        {isFirstVisit && !isDiscord && guesses.length === 0 && !gameCompleted && (
+          <div className="absolute top-3 left-1/2 -translate-x-1/2 z-[400] w-[calc(100%-7rem)] max-w-sm px-4 py-3 bg-white/95 rounded-2xl shadow-float text-center pointer-events-none">
+            <p className="font-semibold text-ink">
+              A famous place is hidden on this map
+            </p>
+            <p className="mt-0.5 text-sm text-ink-soft">
+              Guess where it is. We&apos;ll tell you how close you are.
+            </p>
+          </div>
+        )}
 
         {/* GuessInput Overlay - Bottom of map */}
         <GuessInputOverlay
@@ -751,15 +808,27 @@ function App() {
       )}
 
       {/* Game Over Modal */}
-      <GameOverModal
-        isOpen={showGameOverModal}
-        gameWon={gameWon}
-        answer={answer}
-        guesses={guesses}
-        isDiscord={isDiscord}
-        onShareAndExit={handleShareAndExit}
-        onClose={() => setShowGameOverModal(false)}
-      />
+      {showGameOverModal && (
+        <GameOverModal
+          gameWon={gameWon}
+          answer={answer}
+          guesses={guesses}
+          isDiscord={isDiscord}
+          currentDate={currentDate}
+          // Signed-in players have their streak in Stats
+          streak={isGuestMode ? getLocalStreak(getEasternDateString()) : 0}
+          unplayedDate={getNextUnplayedDate(
+            availableDates,
+            currentDate,
+            getEasternDateString()
+          )}
+          onPlayDate={handlePlayDate}
+          onShare={handleShare}
+          onSignIn={isGuestMode ? () => handleSignIn("results") : null}
+          onShareAndExit={handleShareAndExit}
+          onClose={() => setShowGameOverModal(false)}
+        />
+      )}
     </div>
   );
 }
