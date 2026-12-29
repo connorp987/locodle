@@ -9,3 +9,11 @@ Players can play as a guest or sign in with Discord to keep stats and streaks ac
 ## Play
 
 - [Locodle](https://locodle.com/): Today's challenge, playable in the browser on desktop and mobile
+- [Archive](https://locodle.com/archive): Every past puzzle, with answers and average guesses
+
+## Guides
+
+- [How to play](https://locodle.com/how-to-play.html): Rules, colors, modes and common questions
+- [Strategy](https://locodle.com/strategy.html): Best first guesses, measured against every place in the game
+- [Map distances](https://locodle.com/map-distances.html): Why distances on a flat map mislead
+- [About](https://locodle.com/about.html): How places are chosen

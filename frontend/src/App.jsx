@@ -10,6 +10,7 @@ import {
   ChevronDown,
   Lightbulb,
   BarChart3,
+  HelpCircle,
 } from "lucide-react";
 import GameMap from "./components/GameMap";
 import GuessInputOverlay from "./components/GuessInputOverlay";
@@ -87,7 +88,10 @@ function App() {
     return stored || "hard"; // Default to Hard mode
   });
   const [currentDate, setCurrentDate] = useState(() => {
-    return getEasternDateString();
+    // The archive links to past puzzles as /?date=YYYY-MM-DD
+    const today = getEasternDateString();
+    const date = new URLSearchParams(window.location.search).get("date");
+    return /^\d{4}-\d{2}-\d{2}$/.test(date) && date < today ? date : today;
   });
   const [availableDates, setAvailableDates] = useState([]);
   const [showDatePicker, setShowDatePicker] = useState(false);
@@ -626,6 +630,17 @@ function App() {
               <Lightbulb className="w-4 h-4 text-heat-warm" />
               <span className="hidden lg:inline">Hints</span>
             </button>
+
+            {!isDiscord && (
+              <a
+                href="/how-to-play.html"
+                aria-label="How to play"
+                className={controlBtn}
+              >
+                <HelpCircle className="w-4 h-4 text-primary-600" />
+                <span className="hidden lg:inline">How to play</span>
+              </a>
+            )}
 
             {user && (
               <button

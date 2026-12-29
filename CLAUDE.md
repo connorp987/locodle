@@ -55,6 +55,7 @@ DATABASE_URL=postgresql://locodle:locodle_dev_password@localhost:5433/locodle ca
 | `hints.rs` | location templates (`data/location_templates.json`, parsed on demand) and hint/continent generation |
 | `place_info.rs` | post-win photo, summary and link from the place's Wikipedia article; `/api/wiki-image` proxy |
 | `geocode.rs` | reverse geocoding (Nominatim, then BigDataCloud) with a 500-entry cache that shares in-flight lookups |
+| `archive.rs`, `archive.html` | the `/archive` page |
 | `calc.rs` | haversine distance, rhumb bearing, cardinal direction |
 | `discord.rs` | Discord REST client, completion/summary messages, server streaks, slash command handlers |
 | `gateway.rs` | gateway connection **for online presence only** (intents 0, no cache) |
@@ -71,6 +72,7 @@ DATABASE_URL=postgresql://locodle:locodle_dev_password@localhost:5433/locodle ca
 | `GET /api/config` | runtime settings for the frontend: `{ads: null}` or `{ads: {client, sideSlot, bannerSlot}}` |
 | `GET /ads.txt` | generated from `ADSENSE_CLIENT_ID`; 404 when unset |
 | `GET /api/days` | all challenge dates (`YYYY-MM-DD`) |
+| `GET /archive` | server-rendered page of all past puzzles (never today's), with averages once 3+ players solved one |
 | `GET /api/daily-challenge?date=` | hints for a date (default: today, Eastern). Today's location is generated on first request |
 | `POST /api/guess` | scores a guess. With `discord_user_id` it also saves to `user_guesses`/`daily_results` and posts completion messages. On a win, `answer.info` has `{title, summary, image, url}` from Wikipedia (omitted if there's no article or Wikipedia takes over 4 s) |
 | `GET /api/wiki-image?src=` | proxies a Wikimedia image (only `upload.`/`thumb.wikimedia.org`), because Discord's CSP blocks them |
@@ -139,6 +141,13 @@ Tables: `locations` (daily challenges, `UNIQUE(name, country)`, partial unique i
 - `ADS_ENABLED=true` + `ADSENSE_CLIENT_ID` turn on two placements (`AdSlot.jsx`): `ADSENSE_SIDE_SLOT_ID` (160x600, in a column on each side of the map when the window is at least 1280x700) and `ADSENSE_BANNER_SLOT_ID` (320x50, below the map, only when side ads don't fit). These are backend env vars read at startup, so no rebuild is needed. While off, nothing is loaded from Google Ads.
 - Never show ads in the Discord activity, and never on top of the map (accidental clicks). Keep "Auto ads" off in AdSense, or Google places its own over the game.
 - On localhost the unit requests test ads (`data-adtest`).
+
+## Content pages
+
+- AdSense rejected the site in Dec 2026 for "low value content" / "screens without publisher-content". The answer was original text: the section below the game in `index.html`, and static pages in `frontend/public/` (`how-to-play`, `strategy`, `map-distances`, `about`, `privacy`), all sharing `content.css` and the same header and footer markup (also in `archive.html`).
+- Don't add a page per puzzle or reuse Wikipedia text on pages: Google treats mass templated or copied pages as spam.
+- Numbers in `strategy.html`, `about.html` and `index.html` (1,248 places, percentages, best first guess) come from `location_templates.json`. Update them when the pool changes. `about.html` also describes the rules in `selection.rs`.
+- The game reads `/?date=YYYY-MM-DD` to open a past puzzle.
 
 ## Map tiles
 

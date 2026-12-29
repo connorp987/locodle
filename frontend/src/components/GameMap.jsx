@@ -116,7 +116,7 @@ const GameMap = ({
   // The map fills the page, so its credits line doubles as the footer
   const attribution = isDiscord
     ? currentProvider.attribution
-    : `${currentProvider.attribution} | <a href="/privacy.html">Privacy</a>`;
+    : `${currentProvider.attribution} | <a href="/about.html">About</a> | <a href="/privacy.html">Privacy</a>`;
 
   return (
     <div className="relative h-full w-full">

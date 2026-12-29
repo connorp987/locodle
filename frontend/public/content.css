@@ -1,0 +1,33 @@
+/* Shared by the static pages in public/ and the archive (backend-rs/src/archive.rs) */
+* { box-sizing: border-box; }
+body { margin: 0; font: 17px/1.65 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; color: #172a36; background: #fff; }
+a { color: #186b77; }
+a:focus-visible, summary:focus-visible { outline: 2px solid #23848f; outline-offset: 2px; }
+.top, footer { border: 0 solid #e2e8f0; }
+.top { border-bottom-width: 1px; }
+.top nav, footer nav { max-width: 46rem; margin: 0 auto; padding: 0.75rem 1.25rem; display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem 1.1rem; font-size: 0.95rem; }
+.top a, footer a { color: #4a5d69; text-decoration: none; }
+.top a:hover, footer a:hover { color: #172a36; text-decoration: underline; }
+.top a.brand { color: #172a36; font-weight: 800; font-size: 1.25rem; letter-spacing: -0.02em; margin-right: auto; }
+.top a.play { background: #172a36; color: #fff; font-weight: 600; padding: 0.35rem 0.9rem; border-radius: 0.6rem; }
+footer { border-top-width: 1px; margin-top: 3rem; }
+main { max-width: 46rem; margin: 0 auto; padding: 1rem 1.25rem 2rem; }
+h1 { font-size: 2.1rem; line-height: 1.15; letter-spacing: -0.02em; margin: 1.5rem 0 0.5rem; }
+h2 { font-size: 1.35rem; line-height: 1.3; margin: 2.4rem 0 0.5rem; }
+h3 { font-size: 1.05rem; margin: 1.6rem 0 0.25rem; }
+p, ul, ol { margin: 0.75rem 0; }
+ul, ol { padding-left: 1.35rem; }
+li { margin: 0.4rem 0; }
+.lede { font-size: 1.15rem; color: #4a5d69; }
+.updated { color: #4a5d69; margin-top: 0; }
+.scroll { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; margin: 1rem 0; font-size: 0.95rem; font-variant-numeric: tabular-nums; }
+th, td { text-align: left; padding: 0.5rem 0.75rem 0.5rem 0; border-bottom: 1px solid #e2e8f0; vertical-align: top; }
+th { color: #4a5d69; font-weight: 600; }
+.sq { display: inline-block; width: 1rem; height: 1rem; border-radius: 0.2rem; vertical-align: -0.15rem; margin-right: 0.4rem; }
+figure { margin: 1.5rem 0; }
+figure svg { display: block; width: 100%; max-width: 30rem; margin: 0 auto; }
+figcaption { color: #4a5d69; font-size: 0.9rem; text-align: center; margin-top: 0.5rem; }
+.month > summary { font-weight: 700; font-size: 1.15rem; padding: 0.6rem 0; cursor: pointer; }
+.month { border-bottom: 1px solid #e2e8f0; }
+td details summary { color: #186b77; cursor: pointer; }

@@ -72,7 +72,62 @@
     </script>
   </head>
   <body>
-    <div id="root"></div>
+    <!-- min-h keeps the text below from showing before the game loads -->
+    <div id="root" class="min-h-[100dvh]"></div>
+
+    <!-- Below the game. Plain HTML so it's readable without JavaScript. -->
+    <div id="site-info" class="border-t border-slate-200 text-ink">
+      <div class="max-w-3xl mx-auto px-5 py-10 leading-relaxed">
+        <h2 class="text-2xl font-extrabold tracking-tight">A daily game about where things are</h2>
+        <p class="mt-3">
+          Every day, Locodle hides one famous place on the world map: a city, a
+          landmark or a natural wonder. Click where you think it is, or search
+          for a place, and you'll see how far away you are. Keep going until
+          you're within 50 km. There's no guess limit, and everyone gets the same
+          place.
+        </p>
+        <h3 class="mt-7 text-lg font-bold">How it works</h3>
+        <ul class="mt-2 list-disc pl-5 space-y-1.5">
+          <li>Colors run from <strong>Freezing</strong> (over 10,000 km away) through Cold, Chilly, Warm and Hot to <strong>Fire</strong> (under 500 km).</li>
+          <li><strong>Hard</strong> mode gives you distance only. <strong>Easy</strong> adds an arrow toward the answer.</li>
+          <li>Stuck? The light bulb has hints about the type of place and its continent.</li>
+          <li>A new puzzle appears at midnight US Eastern time.</li>
+        </ul>
+        <p class="mt-3"><a class="font-semibold text-primary-600 underline" href="/how-to-play.html">Read the full rules</a></p>
+
+        <h3 class="mt-7 text-lg font-bold">Get better at it</h3>
+        <p class="mt-2">
+          We measured 15 cities against all 1,248 places in the game to find the
+          best opening guess. Istanbul won, and Sydney came last. The
+          <a class="font-semibold text-primary-600 underline" href="/strategy.html">strategy guide</a>
+          shows how two distances can narrow the whole world down to a handful of
+          places. If a guess looked close but wasn't, here's
+          <a class="font-semibold text-primary-600 underline" href="/map-distances.html">why distances on the map look wrong</a>.
+        </p>
+
+        <h3 class="mt-7 text-lg font-bold">Missed a day?</h3>
+        <p class="mt-2">
+          Every past puzzle is still playable. The
+          <a class="font-semibold text-primary-600 underline" href="/archive">archive</a>
+          lists them all, with the average number of guesses players needed.
+        </p>
+
+        <nav aria-label="Footer" class="mt-10 pt-5 border-t border-slate-200 flex flex-wrap gap-x-5 gap-y-2 text-sm text-ink-soft">
+          <a class="hover:underline" href="/how-to-play.html">How to play</a>
+          <a class="hover:underline" href="/strategy.html">Strategy</a>
+          <a class="hover:underline" href="/map-distances.html">Map distances</a>
+          <a class="hover:underline" href="/archive">Archive</a>
+          <a class="hover:underline" href="/about.html">About</a>
+          <a class="hover:underline" href="/privacy.html">Privacy</a>
+        </nav>
+      </div>
+    </div>
+    <script>
+      // The Discord activity is only the game
+      if (new URLSearchParams(location.search).has('frame_id')) {
+        document.getElementById('site-info').remove();
+      }
+    </script>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

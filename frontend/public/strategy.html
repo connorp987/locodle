@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>How to find the place in fewer guesses - Locodle</title>
+    <meta name="description" content="We tested 15 starting cities against every place in Locodle. Here is the best first guess, and how to use two distances to find almost anything." />
+    <link rel="canonical" href="https://locodle.com/strategy.html" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta property="og:title" content="How to find the place in fewer guesses - Locodle" />
+    <meta property="og:description" content="We tested 15 starting cities against every place in Locodle. Here is the best first guess, and how to use two distances to find almost anything." />
+    <meta property="og:image" content="https://locodle.com/preview.png" />
+    <link rel="stylesheet" href="/content.css" />
+  </head>
+  <body>
+    <header class="top">
+      <nav aria-label="Main">
+        <a class="brand" href="/">Locodle</a>
+        <a href="/how-to-play.html">How to play</a>
+        <a href="/strategy.html">Strategy</a>
+        <a href="/archive">Archive</a>
+        <a class="play" href="/">Play today</a>
+      </nav>
+    </header>
+    <main>
+      <h1>How to find the place in fewer guesses</h1>
+      <p class="lede">
+        Locodle gives you an exact distance every time, and that's more useful than it
+        looks. We measured 15 starting cities against all 1,248 places in the game to
+        see what works.
+      </p>
+
+      <h2>The best first guess is Istanbul</h2>
+      <p>
+        A good opening guess splits the world into even groups, so any answer rules out
+        a lot. A bad one gives nearly the same answer every time. Sydney is a poor
+        opener: 78% of Locodle's places are more than 10,000 km from it, so you'll
+        usually see "Freezing" and learn little.
+      </p>
+      <div class="scroll">
+      <table>
+        <tr><th>First guess</th><th>Hot or better</th><th>Warm</th><th>Chilly</th><th>Cold</th><th>Freezing</th></tr>
+        <tr><td><strong>Istanbul</strong></td><td>17%</td><td>23%</td><td>18%</td><td>25%</td><td>16%</td></tr>
+        <tr><td>Rome</td><td>23%</td><td>17%</td><td>14%</td><td>34%</td><td>12%</td></tr>
+        <tr><td>Paris</td><td>23%</td><td>13%</td><td>16%</td><td>38%</td><td>11%</td></tr>
+        <tr><td>Cairo</td><td>9%</td><td>22%</td><td>29%</td><td>20%</td><td>21%</td></tr>
+        <tr><td>New York</td><td>3%</td><td>4%</td><td>21%</td><td>38%</td><td>33%</td></tr>
+        <tr><td>Tokyo</td><td>3%</td><td>4%</td><td>12%</td><td>53%</td><td>28%</td></tr>
+        <tr><td>Sydney</td><td>1%</td><td>2%</td><td>3%</td><td>16%</td><td>78%</td></tr>
+      </table>
+      </div>
+      <p>
+        Istanbul came out most even, with Rome, Paris and London close behind. It sits
+        where Europe, Asia and Africa meet, and nearly two thirds of the places in the
+        game are in Europe or Asia. Rows may not add up to exactly 100% because of
+        rounding.
+      </p>
+
+      <h2>Think in circles, not directions</h2>
+      <p>
+        If your first guess is 1,300 km away, the answer is somewhere on a circle
+        1,300 km around it. A second guess gives a second circle, and two circles cross
+        in only two spots. The answer is at one of them, and a third guess tells you
+        which.
+      </p>
+      <figure>
+        <svg viewBox="0 0 480 270" role="img" aria-label="Two circles around two guesses, crossing at two points. The answer is at one of the crossings.">
+          <rect width="480" height="270" rx="14" fill="#eef7f8"/>
+          <circle cx="180" cy="135" r="100" fill="none" stroke="#F2711C" stroke-width="3"/>
+          <circle cx="310" cy="135" r="110" fill="none" stroke="#4BA3D9" stroke-width="3"/>
+          <circle cx="180" cy="135" r="6" fill="#F2711C"/><circle cx="310" cy="135" r="6" fill="#4BA3D9"/>
+          <circle cx="236.9" cy="52.8" r="8" fill="#16A34A"/><circle cx="236.9" cy="217.2" r="8" fill="#fff" stroke="#16A34A" stroke-width="3"/>
+          <g font-family="sans-serif" font-size="14" fill="#172a36"><text x="172" y="160" text-anchor="end">Guess 1</text><text x="322" y="160">Guess 2</text><text x="237" y="34" text-anchor="middle">Answer</text><text x="237" y="248" text-anchor="middle">Or here</text></g>
+        </svg>
+        <figcaption>Two distances leave two possible spots.</figcaption>
+      </figure>
+      <p>
+        This works well in practice. After one guess in Istanbul, about 26 of the 1,248
+        places are within 100 km of the right distance on average. Add a second guess
+        in Nairobi and only about 4 are left.
+      </p>
+
+      <h2>Put your second guess far from the first</h2>
+      <p>
+        Two guesses close together draw nearly the same circle twice. Starting with
+        Paris and then Rome leaves about 6 places on average, while London and then
+        Tokyo leaves about 3 or 4. If your first guess was "Cold" or "Freezing", try
+        another continent instead of moving a little at a time.
+      </p>
+
+      <h2>A worked example</h2>
+      <p>Say the hidden place is Petra, in Jordan.</p>
+      <ol>
+        <li><strong>Istanbul: 1,323 km (822 mi), Hot.</strong> That circle runs close to Vienna, Rome, Cairo and Tbilisi. It feels near, but it covers three continents.</li>
+        <li><strong>Paris: 3,461 km (2,151 mi), Chilly.</strong> Vienna and Rome are much closer to Paris than that, so Europe is out. What's left is roughly Jordan and the Caucasus.</li>
+        <li><strong>Cairo: 405 km (252 mi), Fire.</strong> The Caucasus is far too distant from Cairo, so it's Jordan. Now ask what's famous there.</li>
+      </ol>
+      <p>Three guesses, no arrows, and the fourth can win.</p>
+
+      <h2>Use what you know about famous places</h2>
+      <ul>
+        <li><strong>The answer is somewhere people have heard of.</strong> If your circles cross in open ocean, look for the nearest island, coast or city.</li>
+        <li><strong>The type hint is powerful.</strong> About 44% of places are landmarks, 40% are cities and 17% are natural wonders. In a remote area, a natural wonder is a good bet.</li>
+        <li><strong>Most answers are in the north.</strong> About 86% of the places are north of the equator. When two spots look equally good, try the northern one first.</li>
+        <li><strong>Remember recent days.</strong> The game avoids using a country twice within 30 days, so yesterday's country is a poor guess today.</li>
+      </ul>
+
+      <h2>In Easy mode, trust the arrow on the map</h2>
+      <p>
+        The arrow follows a line of constant compass direction, which is a straight
+        line on this kind of map. So you can draw it across the screen from your guess.
+        It's rounded to eight directions, so treat it as a wedge about 45 degrees wide.
+        Then use the distance to see how far along the wedge to look.
+      </p>
+      <p>
+        Distance is trickier, because the map stretches places near the poles. See
+        <a href="/map-distances.html">why distances on the map look wrong</a>.
+      </p>
+    </main>
+    <footer>
+      <nav aria-label="Footer">
+        <a href="/">Play</a>
+        <a href="/how-to-play.html">How to play</a>
+        <a href="/strategy.html">Strategy</a>
+        <a href="/map-distances.html">Map distances</a>
+        <a href="/archive">Archive</a>
+        <a href="/about.html">About</a>
+        <a href="/privacy.html">Privacy</a>
+      </nav>
+    </footer>
+  </body>
+</html>

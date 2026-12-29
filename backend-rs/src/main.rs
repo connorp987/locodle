@@ -1,3 +1,4 @@
+mod archive;
 mod calc;
 mod config;
 mod db;

@@ -29,6 +29,7 @@ pub fn router(app: AppState) -> Router {
         .route("/api/health", get(misc::health))
         .route("/api/config", get(misc::config))
         .route("/api/days", get(misc::days))
+        .route("/archive", get(crate::archive::page))
         .route("/api/daily-challenge", get(challenge::daily_challenge))
         .route("/api/geocode", get(challenge::geocode))
         .route("/api/guess", post(challenge::guess))

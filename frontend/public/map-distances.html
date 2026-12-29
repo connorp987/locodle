@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Why distances on the map look wrong - Locodle</title>
+    <meta name="description" content="Flat maps stretch the north and south. See how much, why New York to Tokyo curves past Alaska, and how to judge distance in Locodle." />
+    <link rel="canonical" href="https://locodle.com/map-distances.html" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta property="og:title" content="Why distances on the map look wrong - Locodle" />
+    <meta property="og:description" content="Flat maps stretch the north and south. See how much, why New York to Tokyo curves past Alaska, and how to judge distance in Locodle." />
+    <meta property="og:image" content="https://locodle.com/preview.png" />
+    <link rel="stylesheet" href="/content.css" />
+  </head>
+  <body>
+    <header class="top">
+      <nav aria-label="Main">
+        <a class="brand" href="/">Locodle</a>
+        <a href="/how-to-play.html">How to play</a>
+        <a href="/strategy.html">Strategy</a>
+        <a href="/archive">Archive</a>
+        <a class="play" href="/">Play today</a>
+      </nav>
+    </header>
+    <main>
+      <h1>Why distances on the map look wrong</h1>
+      <p class="lede">
+        Sometimes a guess that looks close is thousands of kilometers off, or a guess
+        across the map turns out to be near. The game's math is fine. It's the map.
+      </p>
+
+      <h2>Flat maps stretch the top and bottom</h2>
+      <p>
+        Locodle uses the Mercator projection, like most web maps. It keeps shapes and
+        compass directions right, which is why it's good for navigation. The price is
+        size: the farther from the equator, the more everything is stretched.
+      </p>
+      <div class="scroll">
+      <table>
+        <tr><th>Latitude</th><th>For example</th><th>Looks this many times too long</th><th>Width of one degree of longitude</th></tr>
+        <tr><td>0&deg;</td><td>Quito, Nairobi</td><td>1.0&times;</td><td>111 km (69 mi)</td></tr>
+        <tr><td>30&deg;</td><td>Cairo, New Orleans</td><td>1.2&times;</td><td>96 km (60 mi)</td></tr>
+        <tr><td>45&deg;</td><td>Milan, Minneapolis</td><td>1.4&times;</td><td>79 km (49 mi)</td></tr>
+        <tr><td>60&deg;</td><td>Oslo, Helsinki</td><td>2.0&times;</td><td>56 km (35 mi)</td></tr>
+        <tr><td>70&deg;</td><td>Northern Norway</td><td>2.9&times;</td><td>38 km (24 mi)</td></tr>
+        <tr><td>80&deg;</td><td>Svalbard</td><td>5.8&times;</td><td>19 km (12 mi)</td></tr>
+      </table>
+      </div>
+      <p>
+        That's why Greenland looks about as big as Africa, when Africa is really about
+        14 times larger.
+      </p>
+
+      <h2>The same gap, less than half the distance</h2>
+      <p>
+        Quito and Nairobi are both almost on the equator and 12,818 km (7,965 mi)
+        apart. Reykjavik and Anchorage are slightly <em>farther</em> apart on the map
+        from side to side, but the real distance is only 5,418 km (3,367 mi).
+      </p>
+      <p>
+        So if your guess is in Iceland, Alaska or Siberia, the circle of possible
+        answers reaches much farther across the map than you'd expect.
+      </p>
+
+      <h2>The shortest path isn't the straight line you'd draw</h2>
+      <p>
+        New York and Tokyo are 10,850 km (6,742 mi) apart. On a flat map you'd draw a
+        line across the United States and the Pacific. The shortest route actually
+        curves north past Alaska, which is why flights go that way. Try it with a piece
+        of string on a globe.
+      </p>
+      <p>
+        Locodle always measures this shortest path, called the great-circle distance.
+        The straight dotted lines you see after winning only connect the points. They
+        aren't the measured route.
+      </p>
+
+      <h2>Three habits that help</h2>
+      <ol>
+        <li><strong>Learn a few real distances.</strong> London to Cairo is about 3,500 km, Paris to New York about 5,800 km, and London to Tokyo about 9,600 km.</li>
+        <li><strong>Shrink the north in your head.</strong> Around Scandinavia, distances are about half what they seem next to the same gap at the equator.</li>
+        <li><strong>Remember the map wraps.</strong> Alaska and eastern Russia are neighbors, even though they can appear at opposite edges.</li>
+      </ol>
+      <p>Then put it to use with the <a href="/strategy.html">strategy guide</a>, or <a href="/">play today's puzzle</a>.</p>
+    </main>
+    <footer>
+      <nav aria-label="Footer">
+        <a href="/">Play</a>
+        <a href="/how-to-play.html">How to play</a>
+        <a href="/strategy.html">Strategy</a>
+        <a href="/map-distances.html">Map distances</a>
+        <a href="/archive">Archive</a>
+        <a href="/about.html">About</a>
+        <a href="/privacy.html">Privacy</a>
+      </nav>
+    </footer>
+  </body>
+</html>
