@@ -157,6 +157,7 @@ Tables: `locations` (daily challenges, `UNIQUE(name, country)`, partial unique i
 
 ## Frontend notes
 
+- `public/preview.png` (1200x630) is the link preview for Reddit, Discord etc. Sites cache it by URL, so bump `?v=` in every `og:image`/`twitter:image` tag (`index.html`, `public/*.html`, `archive.html`) when it changes. Keep the important parts about 80px from the edges: Reddit crops the sides.
 - `public/privacy.html` is a static page, linked from the map credits and the web results screen. Update it when data collection or third parties change.
 
 - Web visitors start as guests; there is no login gate. Guest streaks are derived from the `locodle-state-*` localStorage entries (`storageUtils.js`).
