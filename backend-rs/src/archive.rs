@@ -79,18 +79,25 @@ fn play_link(date: NaiveDate) -> String {
 fn render(puzzles: &[Puzzle]) -> String {
     let mut months = String::new();
     for (i, month) in puzzles.chunk_by(|a, b| a.date.format("%Y%m").to_string() == b.date.format("%Y%m").to_string()).enumerate() {
+        // A column of nothing but dashes looks broken
+        let has_averages = month.iter().any(|p| p.average().is_some());
         let _ = write!(
             months,
             "<details class=\"month\"{}><summary>{}</summary><div class=\"scroll\"><table>\
-             <tr><th>Play</th><th>Answer</th><th>Average guesses</th></tr>",
+             <tr><th>Play</th><th>Answer</th>{}</tr>",
             if i == 0 { " open" } else { "" },
             month[0].date.format("%B %Y"),
+            if has_averages { "<th>Average guesses</th>" } else { "" },
         );
         for p in month {
-            let average = p.average().map_or("&ndash;".into(), |a| format!("{a:.1}"));
+            let average = match p.average() {
+                Some(a) => format!("<td>{a:.1}</td>"),
+                None if has_averages => "<td>&ndash;</td>".into(),
+                None => String::new(),
+            };
             let _ = write!(
                 months,
-                "<tr><td>{}</td><td><details><summary>Show</summary>{}, {}</details></td><td>{average}</td></tr>",
+                "<tr><td>{}</td><td><details><summary>Show</summary>{}, {}</details></td>{average}</tr>",
                 play_link(p.date),
                 escape(&p.name),
                 escape(&p.country),
@@ -148,6 +155,9 @@ mod tests {
         assert!(html.contains("/?date=2026-12-02"));
         assert!(html.contains("<td>6.0</td>"));
         assert!(!html.contains("9.9"), "too few players to show");
+        assert!(html.contains("<td>&ndash;</td>"), "gap in a month with averages");
+        let without = render(&[puzzle(1, "B", 2, 9.9)]);
+        assert!(!without.contains("<th>Average guesses</th>") && !without.contains("&ndash;"));
         assert!(!html.contains("hardest puzzles"), "too few puzzles to rank");
         assert!(!html.contains("{{"));
     }

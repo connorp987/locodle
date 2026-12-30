@@ -9,7 +9,7 @@ Players can play as a guest or sign in with Discord to keep stats and streaks ac
 ## Play
 
 - [Locodle](https://locodle.com/): Today's challenge, playable in the browser on desktop and mobile
-- [Archive](https://locodle.com/archive): Every past puzzle, with answers and average guesses
+- [Archive](https://locodle.com/archive): Every past puzzle, with answers and the hardest and easiest so far
 
 ## Guides
 
