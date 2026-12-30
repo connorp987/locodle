@@ -522,13 +522,16 @@ function App() {
     };
   }, [showDatePicker]);
 
+  // Button text in the header, shown once it fits on one row
+  const headerLabel = user ? "hidden xl:inline" : "hidden lg:inline";
+
   // No loading screen: the map renders immediately (it's the LCP element) and
   // the challenge only supplies hints, which appear once it arrives.
   return (
     <div className="bg-white flex flex-col h-[100dvh] overflow-hidden">
       {/* Header */}
       <header className="bg-white border-b border-slate-200 flex-shrink-0 relative z-[1100]">
-        <div className="max-w-7xl mx-auto px-3 sm:px-4 py-2 flex flex-wrap items-center gap-x-4 gap-y-2">
+        <div className="max-w-7xl mx-auto px-3 sm:px-4 py-2 flex flex-wrap items-center gap-x-2 sm:gap-x-4 gap-y-2">
           {/* Wordmark */}
           <div className="flex items-center gap-2 mr-auto">
             <MapPin
@@ -541,14 +544,17 @@ function App() {
               <h1 className="text-xl sm:text-2xl font-extrabold tracking-tight text-ink">
                 Locodle
               </h1>
-              <p className="hidden xl:block text-xs text-ink-soft mt-1">
-                Find the famous place. Unlimited guesses.
-              </p>
+              {/* Signed-in players have more buttons, so there's no room for this */}
+              {!user && (
+                <p className="hidden xl:block text-xs text-ink-soft mt-1">
+                  Find the famous place. Unlimited guesses.
+                </p>
+              )}
             </div>
           </div>
 
-          {/* Game controls: full-width second row on mobile */}
-          <div className="order-last md:order-none w-full md:w-auto flex items-center gap-1.5 sm:gap-2 justify-center md:justify-end flex-wrap">
+          {/* Game controls: full-width second row until everything fits in one */}
+          <div className="order-last min-[880px]:order-none w-full min-[880px]:w-auto flex items-center gap-1.5 sm:gap-2 justify-center min-[880px]:justify-end flex-wrap">
             {/* Date Picker */}
             <div className="relative" ref={datePickerRef}>
               <button
@@ -628,17 +634,17 @@ function App() {
               className={controlBtn}
             >
               <Lightbulb className="w-4 h-4 text-heat-warm" />
-              <span className="hidden lg:inline">Hints</span>
+              <span className={headerLabel}>Hints</span>
             </button>
 
             {!isDiscord && (
               <a
                 href="/how-to-play.html"
                 aria-label="How to play"
-                className={controlBtn}
+                className={`${controlBtn} ${user ? "max-sm:hidden" : ""}`}
               >
                 <HelpCircle className="w-4 h-4 text-primary-600" />
-                <span className="hidden lg:inline">How to play</span>
+                <span className={headerLabel}>How to play</span>
               </a>
             )}
 
@@ -649,7 +655,7 @@ function App() {
                 className={controlBtn}
               >
                 <BarChart3 className="w-4 h-4 text-primary-600" />
-                <span className="hidden lg:inline">Stats</span>
+                <span className={headerLabel}>Stats</span>
               </button>
             )}
 
@@ -661,20 +667,20 @@ function App() {
                 className={controlBtn}
               >
                 <DiscordIcon className="w-4 h-4 text-[#5865F2]" />
-                <span className="hidden lg:inline">Add to server</span>
+                <span className={headerLabel}>Add to server</span>
               </button>
             )}
           </div>
 
           {/* Account */}
           {user && (
-            <div className="flex items-center gap-1.5 md:pl-3 md:border-l md:border-slate-200">
+            <div className="flex items-center gap-1.5 min-[880px]:pl-3 min-[880px]:border-l min-[880px]:border-slate-200">
               <img
                 src={getDiscordAvatarUrl(user)}
                 alt=""
                 className="w-8 h-8 rounded-full ring-2 ring-white shadow-sm"
               />
-              <span className="hidden lg:inline text-sm font-medium text-ink">
+              <span className="hidden xl:block max-w-[8rem] truncate text-sm font-medium text-ink">
                 {user?.username}
               </span>
               {!isDiscord && (
