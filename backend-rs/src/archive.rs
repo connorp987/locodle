@@ -46,11 +46,14 @@ pub async fn page(State(app): State<AppState>) -> Response {
 
 async fn load(app: &AppState) -> Result<Vec<Puzzle>, sqlx::Error> {
     sqlx::query(
-        "SELECT l.game_date, l.name, l.country, COUNT(r.user_id) AS players, \
-                AVG(r.guesses_count)::float8 AS avg_guesses \
+        "SELECT l.game_date, l.name, l.country, \
+                COUNT(r.user_id) + COALESCE(g.wins, 0) AS players, \
+                (COALESCE(SUM(r.guesses_count), 0) + COALESCE(g.guesses, 0))::float8 \
+                    / NULLIF(COUNT(r.user_id) + COALESCE(g.wins, 0), 0) AS avg_guesses \
          FROM locations l LEFT JOIN daily_results r ON r.date = l.game_date AND r.won = true \
+         LEFT JOIN guest_results g ON g.game_date = l.game_date \
          WHERE l.is_daily_challenge = true AND l.is_active = true AND l.game_date < $1::date \
-         GROUP BY l.id, l.game_date, l.name, l.country ORDER BY l.game_date DESC",
+         GROUP BY l.id, l.game_date, l.name, l.country, g.wins, g.guesses ORDER BY l.game_date DESC",
     )
     .bind(eastern_date_string())
     .fetch_all(&app.db)
@@ -117,7 +120,7 @@ fn render(puzzles: &[Puzzle]) -> String {
     };
     let extremes = if ranked.len() >= 10 {
         format!(
-            "<h2>The hardest puzzles so far</h2>\n<p>These took signed-in players the most guesses. \
+            "<h2>The hardest puzzles so far</h2>\n<p>These took players the most guesses. \
              The answers are in the list below if you give up.</p>\n<ol>{}</ol>\n\
              <h2>The easiest</h2>\n<p>Good ones to start with.</p>\n<ol>{}</ol>",
             list(&mut ranked.iter().rev().take(5)),

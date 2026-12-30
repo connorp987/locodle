@@ -132,6 +132,13 @@ pub async fn guess(State(app): State<AppState>, JsonBody(body): JsonBody) -> Res
         if let Err(e) = save_guess(&app, save, name_lookup).await {
             tracing::error!("Failed to save guess: {e}");
         }
+    } else if won && let Some(guesses) = guest_guesses(&body, date.as_deref(), &eastern_date_string()) {
+        let db = app.db.clone();
+        tokio::spawn(async move {
+            if let Err(e) = count_guest_win(&db, guesses).await {
+                tracing::error!("Failed to count guest win: {e}");
+            }
+        });
     }
 
     let mut result = json!({
@@ -165,6 +172,30 @@ pub async fn guess(State(app): State<AppState>, JsonBody(body): JsonBody) -> Res
         result["guess"] = name.clone();
     }
     Json(result).into_response()
+}
+
+/// Guesses a guest took, if their win should count toward the puzzle's average.
+/// Only today's puzzle does: past answers are listed in the archive.
+fn guest_guesses(body: &Value, date: Option<&str>, today: &str) -> Option<i32> {
+    if date.is_some_and(|d| d != today) {
+        return None;
+    }
+    // The count comes from the browser, so ignore implausible ones
+    body["guessCount"].as_i64().filter(|n| (1..=200).contains(n)).map(|n| n as i32)
+}
+
+/// Adds to today's anonymous totals. Nothing about the guest is stored.
+async fn count_guest_win(db: &sqlx::PgPool, guesses: i32) -> Result<(), sqlx::Error> {
+    sqlx::query(
+        "INSERT INTO guest_results (game_date, wins, guesses) VALUES ($1::date, 1, $2) \
+         ON CONFLICT (game_date) DO UPDATE SET wins = guest_results.wins + 1, \
+         guesses = guest_results.guesses + EXCLUDED.guesses",
+    )
+    .bind(eastern_date_string())
+    .bind(guesses)
+    .execute(db)
+    .await?;
+    Ok(())
 }
 
 struct SaveGuess {
@@ -307,7 +338,20 @@ async fn save_win(app: &AppState, g: &SaveGuess) -> Result<(), sqlx::Error> {
 
 #[cfg(test)]
 mod tests {
-    use super::is_coordinate_name;
+    use serde_json::json;
+
+    use super::{guest_guesses, is_coordinate_name};
+
+    #[test]
+    fn counts_guest_wins_for_today_only() {
+        let body = json!({"guessCount": 4});
+        assert_eq!(guest_guesses(&body, Some("2026-12-30"), "2026-12-30"), Some(4));
+        assert_eq!(guest_guesses(&body, None, "2026-12-30"), Some(4));
+        assert_eq!(guest_guesses(&body, Some("2026-12-29"), "2026-12-30"), None);
+        for bad in [json!({}), json!({"guessCount": 0}), json!({"guessCount": 9999}), json!({"guessCount": "4"})] {
+            assert_eq!(guest_guesses(&bad, None, "2026-12-30"), None);
+        }
+    }
 
     #[test]
     fn coordinate_names() {

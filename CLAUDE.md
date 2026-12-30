@@ -72,7 +72,7 @@ DATABASE_URL=postgresql://locodle:locodle_dev_password@localhost:5433/locodle ca
 | `GET /api/config` | runtime settings for the frontend: `{ads: null}` or `{ads: {client, sideSlot, bannerSlot}}` |
 | `GET /ads.txt` | generated from `ADSENSE_CLIENT_ID`; 404 when unset |
 | `GET /api/days` | all challenge dates (`YYYY-MM-DD`) |
-| `GET /archive` | server-rendered page of all past puzzles (never today's), with averages once 3+ players solved one |
+| `GET /archive` | server-rendered page of all past puzzles (never today's), with averages (signed-in players plus `guest_results`) once 3+ players solved one |
 | `GET /api/daily-challenge?date=` | hints for a date (default: today, Eastern). Today's location is generated on first request |
 | `POST /api/guess` | scores a guess. With `discord_user_id` it also saves to `user_guesses`/`daily_results` and posts completion messages. On a win, `answer.info` has `{title, summary, image, url}` from Wikipedia (omitted if there's no article or Wikipedia takes over 4 s) |
 | `GET /api/wiki-image?src=` | proxies a Wikimedia image (only `upload.`/`thumb.wikimedia.org`), because Discord's CSP blocks them |
@@ -102,9 +102,9 @@ These match what the old Node backend returned, so keep them unless you change t
 
 ## Database
 
-The schema lives in `backend-rs/migrations/` (byte-identical copies of `backend/db/init.sql` and `backend/db/migrations/*`). Every script is idempotent and **runs on every deploy** (pre-deploy `/app/locodle-server migrate`). A failure in `001_init.sql` is fatal; later failures are logged and skipped.
+The schema lives in `backend-rs/migrations/` (001-010 are byte-identical copies of `backend/db/init.sql` and `backend/db/migrations/*`; later ones exist only here). Every script is idempotent and **runs on every deploy** (pre-deploy `/app/locodle-server migrate`). A failure in `001_init.sql` is fatal; later failures are logged and skipped.
 
-Tables: `locations` (daily challenges, `UNIQUE(name, country)`, partial unique index on `game_date WHERE is_daily_challenge`), `discord_users`, `user_guesses`, `daily_results` (`UNIQUE(user_id, date)`), `discord_channels`, `discord_completion_messages`, `server_streaks`, and `game_sessions` (unused).
+Tables: `locations` (daily challenges, `UNIQUE(name, country)`, partial unique index on `game_date WHERE is_daily_challenge`), `discord_users`, `user_guesses`, `daily_results` (`UNIQUE(user_id, date)`), `discord_channels`, `discord_completion_messages`, `server_streaks`, `guest_results` (anonymous per-puzzle totals of guest wins, today's puzzle only), and `game_sessions` (unused).
 
 - Migrations 005 and 007 re-date soft-deleted duplicate `locations` rows (`is_active = false`) on every run. This is longstanding and harmless (the rows stay hidden). Don't be surprised by it in fingerprint diffs.
 - Location generation excludes every `(name, country)` already in `locations`, since the unique constraint forbids reuse. The Node version only excluded the last 30 days, so it could pick a used name and 500.

@@ -30,6 +30,7 @@ const MIGRATIONS: &[(&str, &str)] = &[
     ("008_server_streaks.sql", include_str!("../migrations/008_server_streaks.sql")),
     ("009_game_mode_tracking.sql", include_str!("../migrations/009_game_mode_tracking.sql")),
     ("010_easy_guesses_count.sql", include_str!("../migrations/010_easy_guesses_count.sql")),
+    ("011_guest_results.sql", include_str!("../migrations/011_guest_results.sql")),
 ];
 
 /// Same behaviour as the old `npm run init-db`: every script is idempotent and
